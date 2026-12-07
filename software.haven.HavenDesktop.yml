@@ -44,31 +44,54 @@ modules:
     sources:
       - type: git
         url: https://github.com/Haven-Organization/haven-desktop
-        tag: haven-v0.12.0
-        commit: 21ad9bb2014ba4a3dde94104097650f17cef30eb
+        tag: haven-v0.13.0
+        commit: 9b8a91700e5ce8780933ed2dd0d1e64fcdb2dd45
       - generated-sources.json
-      - matrix-seshat-cargo-sources.json
       - type: script
         dest: pnpm-cli/bin
         dest-filename: pnpm
         commands:
           - "#!/bin/sh"
           - exec /run/build/haven-desktop/pnpm-cli/package/pnpm "$@"
+      # pnpm 12's npm package is a wrapper that downloads its native binary on first use, which can't
+      # happen offline. build.sh puts this architecture's binary in place of the wrapper's placeholder,
+      # next to the dist/ payload it needs, the same way pnpm's own install.js does.
       - type: file
-        url: https://registry.npmjs.org/pnpm/-/pnpm-12.21.0.tgz
-        sha256: 0791469382b579869c51827759876616bc3eae5296d8fa880bbc3c9c1e8cf6f7
-        dest-filename: pnpm-12.21.0.tgz
+        url: https://registry.npmjs.org/pnpm/-/pnpm-12.25.1.tgz
+        sha256: afbe1c8fc39c80df66d6ae92fb7454ef4849b51396dbdc0d21fd9c09680d6369
+        dest-filename: pnpm-12.25.1.tgz
       - type: file
         only-arches: [x86_64]
-        url: https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.21.0.tgz
-        sha256: 5e853227a4fa387a95cf6f61400a83d1fc7e3164943c00e275f8756b75939de2
-        dest-filename: pnpm-exe-12.21.0.tgz
+        url: https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.25.1.tgz
+        sha256: d87a4f26827e8fb8e7f3f32ce67817980b0881ae716ccc94820e65ed7c46669b
+        dest-filename: pnpm-exe-12.25.1.tgz
       - type: file
         only-arches: [aarch64]
-        url: https://registry.npmjs.org/@pnpm/exe.linux-arm64/-/exe.linux-arm64-12.21.0.tgz
-        sha256: 0726f98c09f0f0fe6fb91e376c4d3e7793a544c1f1ec3e20baaeb2bb91c47e1f
-        dest-filename: pnpm-exe-12.21.0.tgz
+        url: https://registry.npmjs.org/@pnpm/exe.linux-arm64/-/exe.linux-arm64-12.25.1.tgz
+        sha256: 5af93b74d5cfbb4c8ce24de398f3bff6b24471322a547a9c2ad8380108c6e914
+        dest-filename: pnpm-exe-12.25.1.tgz
+      # Ruffle, the Flash player, for Flash games (HAVEN_RUFFLE, see scripts/fetch-ruffle.mjs). Same
+      # package scripts/fetch-ruffle.mjs downloads for HAVEN_RUFFLE=latest; build.sh unpacks it from here.
       - type: file
         url: https://registry.npmjs.org/@ruffle-rs/ruffle/-/ruffle-0.7.1.tgz
         sha256: dc9e7407549a91accc41a14932b0b9d9a9d51a3742ce6f020888c8a76682b157
         dest-filename: ruffle-0.7.1.tgz
+      # matrix-seshat's Rust crates, vendored for the offline `cargo build` in build.sh (generated from
+      # matrix-seshat-Cargo.lock with flatpak-cargo-generator; the crate itself is the @matrix-org/seshat
+      # package pnpm installs).
+      - matrix-seshat-cargo-sources.json
+      # The Fediverse, Bluesky and Nostr widgets, at the commits the 0.13.0 release was built with.
+      # Flathub builds offline, so flatpak/build.sh exports them from these checkouts instead of
+      # fetching each bridge's latest commit.
+      - type: git
+        url: https://github.com/Haven-Organization/matrix-appservice-activitypub
+        commit: e8f12b59ec897c3d821fe2892a152b67279cc393
+        dest: bridge-widgets-src/fediverse
+      - type: git
+        url: https://github.com/Haven-Organization/matrix-appservice-atproto
+        commit: d909a5122843f7bd80f3c9d6da0cb8153a82a2a6
+        dest: bridge-widgets-src/bluesky
+      - type: git
+        url: https://github.com/Haven-Organization/matrix-appservice-nostr
+        commit: c1b5e6748d0a87cead253b3574476bf87606c1af
+        dest: bridge-widgets-src/nostr
